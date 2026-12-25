@@ -982,5 +982,7 @@
   "Renk ve yazı tipi": "Colours and font",
   "Ses yükseltme": "Volume boost",
   "Ses yükseltme: %{0}": "Volume boost: {0}%",
-  "Çok yükseltince ses bozulabilir.": "Too much boost can distort the sound."
+  "Çok yükseltince ses bozulabilir.": "Too much boost can distort the sound.",
+  "Ekran kartı koruması": "Graphics card protection",
+  "Pencere boyutu değişirken ekran kartı sürücüsünün çökmesini önlemek için Sorune'nin çerçevesini işlemci çizer; siteler ve videolar yine ekran kartını kullanır. Animasyonlar takılırsa kapatabilirsin. Yeniden başlatınca uygulanır.": "The processor draws Sorune's own frame, so that resizing the window does not crash the graphics driver; sites and videos still use the graphics card. Turn it off if animations stutter. Applied when you restart."
 }

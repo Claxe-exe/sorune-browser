@@ -131,6 +131,9 @@ public sealed class AppSettings
     /// <summary>What sites are told about the preferred colour scheme: "auto" (Windows), "dark" or "light".</summary>
     public string SiteColorScheme { get; set; } = "auto";
 
+    /// <summary>Keeps Sorune's own window off the graphics card and videos off its overlay planes (applied after a restart).</summary>
+    public bool SafeGraphics { get; set; } = true;
+
     /// <summary>Chromium's experimental auto-dark for sites without a dark theme (applied after a restart).</summary>
     public bool ForceDarkSites { get; set; }
 

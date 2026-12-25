@@ -5,6 +5,15 @@
 
 window.RELEASES = [
     {
+        version: "1.0.7",
+        date: "2026-12-25",
+        name: ["Ekran kartı koruması", "Graphics card protection"],
+        items: [
+            ["**Ekran kartı koruması:** pencere boyutu değişirken ekran kartı sürücüsünün çökmesine karşı. Sorune'nin çerçevesini artık işlemci çiziyor, videolar da ayrı donanım katmanı kullanmıyor. Ayarlar → Hareket ve performans'tan kapatılabilir.", "**Graphics card protection:** against the graphics driver crashing while the window is resized. The processor now draws Sorune's own frame, and videos no longer use a separate hardware plane. It can be turned off under Settings → Motion and performance."],
+            ["**Kendini toparlama:** ekran kartı sürücüsü yine de sıfırlanırsa Sorune donmuş hâlde kalmıyor; sekmeleri kaydedip kendiliğinden yeniden açılıyor.", "**Self-recovery:** if the graphics driver is reset anyway, Sorune no longer stays frozen; it saves your tabs and starts again by itself."],
+        ],
+    },
+    {
         version: "1.0.6",
         date: "2026-11-03",
         name: ["Ses paneli düzeltmesi", "Volume panel fix"],

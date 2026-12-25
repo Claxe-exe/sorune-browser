@@ -1,6 +1,9 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Claxe.Models;
 using Claxe.Services;
@@ -55,6 +58,9 @@ public partial class App : Application
         SoundService.Volume = settings.SoundVolume;
         SoundService.Pack = settings.SoundPack;
         BrowserEnvironment.ForceDark = settings.ForceDarkSites;
+        BrowserEnvironment.SafeGraphics = settings.SafeGraphics;
+        if (settings.SafeGraphics)
+            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         SecureDns.Current = SecureDns.Find(settings.DnsProvider);
         if (settings.SecureDns)
         {
@@ -196,8 +202,9 @@ public partial class App : Application
     {
         SessionStore.MarkCleanExit();
         _instance?.Dispose();
-        if (_restartRequested && Environment.ProcessPath is { } exe)
-            Process.Start(new ProcessStartInfo(exe, $"{RestartAfterArgument} {Environment.ProcessId}") { UseShellExecute = false });
+        _forcedRestart?.Dispose();
+        if (_restartRequested)
+            StartAgain();
         base.OnExit(e);
     }
 
@@ -228,8 +235,50 @@ public partial class App : Application
         return args.Where((_, i) => i != index && i != index + 1).ToArray();
     }
 
-    private static void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    /// <summary>UCEERR_RENDERTHREADFAILURE: the graphics driver was reset, and WPF cannot draw again in this process.</summary>
+    private const int RenderThreadFailure = unchecked((int)0x88980406);
+
+    private Timer? _forcedRestart;
+
+    /// <summary>The window is dead but the tabs can still be saved: start again, without the graphics card.</summary>
+    private void RestartAfterRenderFailure(Exception failure)
     {
+        if (_forcedRestart is not null)
+            return; // every window message repeats the error until the app is gone
+
+        Log.Error("Ekran kartı sürücüsü sıfırlandı, Sorune yeniden başlatılıyor.", failure);
+        // Closing can get stuck on the dead window: then start again without waiting for it.
+        _forcedRestart = new Timer(_ =>
+        {
+            Log.Info("Pencere kapanamadı, zorla yeniden başlatılıyor.");
+            StartAgain();
+            Environment.Exit(1);
+        }, null, TimeSpan.FromSeconds(10), Timeout.InfiniteTimeSpan);
+
+        BrowserWindows.SaveNow();
+        if (_settings is { SafeGraphics: false })
+        {
+            _settings.SafeGraphics = true;
+            SettingsStore.Save(_settings);
+        }
+        Restart();
+    }
+
+    private static void StartAgain()
+    {
+        if (Environment.ProcessPath is { } exe)
+            Process.Start(new ProcessStartInfo(exe, $"{RestartAfterArgument} {Environment.ProcessId}") { UseShellExecute = false });
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        if (e.Exception is COMException { HResult: RenderThreadFailure })
+        {
+            e.Handled = true;
+            RestartAfterRenderFailure(e.Exception);
+            return;
+        }
+
         // Logged, then left unhandled on purpose: the app must not continue in an unknown state.
         Log.Error("Beklenmeyen hata", e.Exception);
         MessageBox.Show(

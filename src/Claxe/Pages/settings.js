@@ -395,6 +395,7 @@ function renderPermissions() {
 
 function renderPersonal(s) {
     setSegmented("site-scheme", s.siteColorScheme);
+    $("safe-graphics-restart").hidden = s.safeGraphics === state.safeGraphicsActive;
     $("force-dark-restart").hidden = s.forceDarkSites === state.forceDarkActive;
     $("secure-dns-restart").hidden = Boolean(s.secureDns) === state.secureDnsActive;
     $("dns-providers").hidden = !s.secureDns;
@@ -445,6 +446,7 @@ function renderPersonal(s) {
     if (dragging !== "mascot-peek") $("mascot-peek").value = Math.round(s.mascotPeek * 100);
 }
 
+$("safe-graphics-restart").addEventListener("click", () => send({ type: "restartApp" }));
 $("force-dark-restart").addEventListener("click", () => send({ type: "restartApp" }));
 $("secure-dns-restart").addEventListener("click", () => send({ type: "restartApp" }));
 for (const [id, key] of [["nt-clock-font", "newTabClockFont"], ["nt-label-font", "newTabLabelFont"], ["nt-effect", "newTabEffect"], ["nt-backdrop", "newTabBackdrop"], ["nt-greeting-anim", "newTabGreetingAnim"], ["nt-align", "newTabAlign"], ["sound-pack", "soundPack"], ["site-scheme", "siteColorScheme"]]) {

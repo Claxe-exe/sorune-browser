@@ -10,6 +10,12 @@ public static class BrowserEnvironment
     /// <summary>Set once at startup from the settings: Chromium's auto-dark for every site.</summary>
     public static bool ForceDark { get; set; }
 
+    /// <summary>
+    /// Set once at startup. Resizing or snapping the window makes the graphics driver rebuild WPF's
+    /// swap chain and move the video's overlay plane; some drivers hang on that, taking Windows along.
+    /// </summary>
+    public static bool SafeGraphics { get; set; }
+
     /// <summary>Set once at startup: the port of <see cref="SecureDns"/>, which every HTTPS connection then goes through.</summary>
     public static int? SecureDnsPort { get; set; }
 
@@ -63,6 +69,8 @@ public static class BrowserEnvironment
     {
         var arguments = new List<string>();
         if (ForceDark) arguments.Add("--enable-features=WebContentsForceDark");
+        // Videos are drawn into the page instead of their own hardware plane (still decoded by the card).
+        if (SafeGraphics) arguments.Add("--disable_direct_composition_video_overlays=1");
         // HTTPS only: plain HTTP sites keep going direct.
         if (SecureDnsPort is { } port) arguments.Add($"--proxy-server=https=127.0.0.1:{port}");
         return arguments.Count == 0 ? null : string.Join(' ', arguments);
